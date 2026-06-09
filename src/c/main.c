@@ -89,6 +89,11 @@ static void window_load(Window *window) {
     s_qr_size = (uint8_t)persist_read_int(PERSIST_KEY_SIZE);
     int bytes = (s_qr_size * s_qr_size + 7) / 8;
     persist_read_data(PERSIST_KEY_DATA, s_qr_data, bytes);
+  } else {
+    // TEMP: show a "HOLA" QR until a real one is configured. Revert later.
+    static const uint8_t demo[] = {254,75,252,20,144,110,144,187,117,37,219,163,174,193,117,7,250,175,224,7,0,251,205,81,75,74,25,253,52,16,67,200,191,74,128,95,35,250,44,208,75,204,186,233,53,212,73,46,181,57,5,131,79,235,75,0};
+    s_qr_size = 21;
+    memcpy(s_qr_data, demo, sizeof(demo));
   }
 
   app_message_open(512, 64);
