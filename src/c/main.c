@@ -1,43 +1,23 @@
 #include <pebble.h>
 
-#define QR_SIZE   29
-#define CELL_SIZE  6
+// messageKeys defined in package.json — SDK assigns starting at 10000
+#define MESSAGE_KEY_QR_SIZE 10000
+#define MESSAGE_KEY_QR_DATA 10001
 
-// QR matrix for: 010188AB410DF44533A388DC51E9946285989FB6D1014A245FD26BB08AADC313
-static const uint8_t QR[QR_SIZE][QR_SIZE] = {
-  {1,1,1,1,1,1,1,0,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,1,1,1,1,1},
-  {1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,1,0,1,0,1,0,0,0,0,0,1},
-  {1,0,1,1,1,0,1,0,1,0,0,1,1,1,0,1,0,1,0,1,0,0,1,0,1,1,1,0,1},
-  {1,0,1,1,1,0,1,0,1,1,0,1,0,0,1,1,1,0,0,1,0,0,1,0,1,1,1,0,1},
-  {1,0,1,1,1,0,1,0,1,1,1,1,0,1,1,0,0,1,1,0,1,0,1,0,1,1,1,0,1},
-  {1,0,0,0,0,0,1,0,0,1,0,0,1,0,1,1,1,1,0,0,0,0,1,0,0,0,0,0,1},
-  {1,1,1,1,1,1,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1,1,1,1,1,1},
-  {0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0},
-  {1,1,1,1,0,0,1,0,1,0,0,0,0,0,1,0,1,1,0,1,0,1,0,0,1,1,1,0,1},
-  {1,1,1,0,0,1,0,0,0,1,0,0,0,1,1,1,0,1,0,1,1,1,1,0,0,1,1,0,0},
-  {1,0,0,1,1,0,1,1,1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,1,0,0,1,1,0},
-  {0,1,1,1,1,0,0,1,0,0,0,1,1,1,1,1,0,0,0,0,1,1,0,0,1,1,0,0,0},
-  {1,1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,0,1,0,0,0,1,1,0,1,0,0,1,0},
-  {0,1,1,1,1,0,0,1,0,0,1,1,0,0,0,0,0,0,0,1,0,0,0,1,1,1,0,0,0},
-  {0,0,1,0,1,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,1},
-  {0,0,1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0,0,1,1,1,1,1,0,1,0,1,0},
-  {0,1,1,1,0,1,1,0,1,1,0,1,0,1,1,1,0,1,0,1,1,1,0,0,0,0,0,0,0},
-  {0,1,1,0,1,1,0,1,1,1,0,0,1,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1},
-  {1,0,1,1,0,0,1,0,0,0,0,1,1,0,0,1,0,1,0,0,0,0,1,0,1,0,0,1,0},
-  {0,0,1,1,1,1,0,0,1,0,1,0,1,1,0,0,0,0,1,1,1,0,0,0,1,0,0,0,0},
-  {0,1,0,0,1,0,1,0,0,1,1,1,0,0,1,1,0,1,0,1,1,1,1,1,1,0,1,0,1},
-  {0,0,0,0,0,0,0,0,1,0,1,0,1,1,0,0,1,1,1,0,1,0,0,0,1,1,0,1,0},
-  {1,1,1,1,1,1,1,0,0,0,0,1,0,0,1,1,0,0,0,1,1,0,1,0,1,1,1,0,0},
-  {1,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,1,1,0,0,1},
-  {1,0,1,1,1,0,1,0,0,0,1,0,1,1,1,1,0,0,0,1,1,1,1,1,1,0,0,1,0},
-  {1,0,1,1,1,0,1,0,1,0,0,1,0,1,0,1,0,0,0,0,1,0,0,0,0,0,1,0,1},
-  {1,0,1,1,1,0,1,0,1,1,1,0,0,1,1,0,1,1,0,1,1,1,1,0,1,0,0,0,1},
-  {1,0,0,0,0,0,1,0,1,0,1,0,1,0,0,1,0,0,1,0,1,1,0,0,0,0,1,1,1},
-  {1,1,1,1,1,1,1,0,1,1,1,0,1,0,1,0,0,1,0,0,0,0,1,1,1,0,0,0,0},
-};
+#define MAX_QR_BYTES 256
+#define PERSIST_KEY_SIZE 1
+#define PERSIST_KEY_DATA 2
 
 static Window *s_window;
 static Layer  *s_canvas;
+
+static uint8_t s_qr_size = 0;
+static uint8_t s_qr_data[MAX_QR_BYTES];
+
+static bool get_module(int row, int col) {
+  int idx = row * s_qr_size + col;
+  return (s_qr_data[idx >> 3] >> (7 - (idx & 7))) & 1;
+}
 
 static void canvas_update_proc(Layer *layer, GContext *ctx) {
   GRect bounds = layer_get_bounds(layer);
@@ -45,28 +25,68 @@ static void canvas_update_proc(Layer *layer, GContext *ctx) {
   graphics_context_set_fill_color(ctx, GColorWhite);
   graphics_fill_rect(ctx, bounds, 0, GCornerNone);
 
-  int qr_px = QR_SIZE * CELL_SIZE;
+  if (s_qr_size == 0) {
+    graphics_context_set_text_color(ctx, GColorBlack);
+    GRect r = GRect(10, bounds.size.h / 2 - 40, bounds.size.w - 20, 80);
+    graphics_draw_text(ctx,
+      "Open Pebble app\nSettings to set\nyour QR code",
+      fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD),
+      r, GTextOverflowModeWordWrap, GTextAlignmentCenter, NULL);
+    return;
+  }
+
+  int min_dim = bounds.size.w < bounds.size.h ? bounds.size.w : bounds.size.h;
+  int cell = (min_dim - 16) / s_qr_size;
+  if (cell < 1) cell = 1;
+
+  int qr_px = s_qr_size * cell;
   int x0 = (bounds.size.w - qr_px) / 2;
   int y0 = (bounds.size.h - qr_px) / 2;
 
   graphics_context_set_fill_color(ctx, GColorBlack);
-  for (int r = 0; r < QR_SIZE; r++) {
-    for (int c = 0; c < QR_SIZE; c++) {
-      if (QR[r][c]) {
+  for (int r = 0; r < s_qr_size; r++) {
+    for (int c = 0; c < s_qr_size; c++) {
+      if (get_module(r, c)) {
         graphics_fill_rect(ctx,
-          GRect(x0 + c * CELL_SIZE, y0 + r * CELL_SIZE, CELL_SIZE, CELL_SIZE),
+          GRect(x0 + c * cell, y0 + r * cell, cell, cell),
           0, GCornerNone);
       }
     }
   }
 }
 
+static void inbox_received(DictionaryIterator *iter, void *context) {
+  Tuple *size_t = dict_find(iter, MESSAGE_KEY_QR_SIZE);
+  Tuple *data_t = dict_find(iter, MESSAGE_KEY_QR_DATA);
+
+  if (!size_t || !data_t) return;
+
+  s_qr_size = (uint8_t)size_t->value->uint8;
+  int bytes = (s_qr_size * s_qr_size + 7) / 8;
+  memcpy(s_qr_data, data_t->value->data, bytes);
+
+  persist_write_int(PERSIST_KEY_SIZE, s_qr_size);
+  persist_write_data(PERSIST_KEY_DATA, s_qr_data, bytes);
+
+  layer_mark_dirty(s_canvas);
+}
+
 static void window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(root);
+
   s_canvas = layer_create(bounds);
   layer_set_update_proc(s_canvas, canvas_update_proc);
   layer_add_child(root, s_canvas);
+
+  if (persist_exists(PERSIST_KEY_SIZE)) {
+    s_qr_size = (uint8_t)persist_read_int(PERSIST_KEY_SIZE);
+    int bytes = (s_qr_size * s_qr_size + 7) / 8;
+    persist_read_data(PERSIST_KEY_DATA, s_qr_data, bytes);
+  }
+
+  app_message_open(512, 64);
+  app_message_register_inbox_received(inbox_received);
 }
 
 static void window_unload(Window *window) {

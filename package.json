@@ -1,20 +1,25 @@
 {
-  "author": "watollop",
-  "dependencies": {},
-  "keywords": ["pebble-app"],
   "name": "inditex-qr-pebble",
+  "author": "watollop",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
   "pebble": {
-    "displayName": "Inditex QR",
-    "projectType": "native",
-    "resources": {
-      "media": []
-    },
-    "sdkVersion": "3",
-    "targetPlatforms": ["emery", "gabbro"],
+    "displayName": "QR Viewer",
     "uuid": "13d9b0b3-36c7-414f-b21d-134b64dee00f",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["emery", "gabbro"],
     "watchapp": {
       "watchface": false
+    },
+    "messageKeys": {
+      "QR_SIZE": 0,
+      "QR_DATA": 1
+    },
+    "resources": {
+      "media": []
     }
-  },
-  "version": "1.0.0"
+  }
 }
