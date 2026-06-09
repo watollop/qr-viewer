@@ -46,16 +46,30 @@ Pebble.addEventListener('webviewclosed', function(e) {
   var text = payload.text;
   if (!text) return;
 
-  localStorage.setItem('qr_text', text);
+  // Watch buffer is MAX_QR_BYTES (256) -> up to a 45x45 matrix (QR version 7).
+  var MAX_BYTES = 256;
 
-  // Generate QR matrix using qrcode-generator
+  // Generate QR matrix using qrcode-generator. qrcode(0, ...) auto-selects the
+  // smallest version that fits; it throws if the text is too long.
   var qr = qrcode(0, 'L');
   qr.addData(text);
-  qr.make();
+  try {
+    qr.make();
+  } catch (ex) {
+    console.log('QR generation failed: ' + ex);
+    return;
+  }
 
   var size = qr.getModuleCount();
   var totalBits = size * size;
   var numBytes = Math.ceil(totalBits / 8);
+  if (numBytes > MAX_BYTES) {
+    console.log('QR too large for watch: ' + size + 'x' + size);
+    return;
+  }
+
+  localStorage.setItem('qr_text', text);
+
   var data = [];
   for (var i = 0; i < numBytes; i++) data.push(0);
 

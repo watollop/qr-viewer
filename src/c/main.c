@@ -61,8 +61,14 @@ static void inbox_received(DictionaryIterator *iter, void *context) {
 
   if (!size_t || !data_t) return;
 
-  s_qr_size = (uint8_t)size_t->value->uint8;
-  int bytes = (s_qr_size * s_qr_size + 7) / 8;
+  uint8_t size = (uint8_t)size_t->value->uint8;
+  int bytes = (size * size + 7) / 8;
+
+  // Reject payloads that would overflow the buffer or that don't carry
+  // enough bytes for the declared size.
+  if (size == 0 || bytes > MAX_QR_BYTES || (int)data_t->length < bytes) return;
+
+  s_qr_size = size;
   memcpy(s_qr_data, data_t->value->data, bytes);
 
   persist_write_int(PERSIST_KEY_SIZE, s_qr_size);

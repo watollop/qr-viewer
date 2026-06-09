@@ -1,5 +1,5 @@
 {
-  "name": "inditex-qr-pebble",
+  "name": "qr-viewer",
   "author": "watollop",
   "version": "1.0.0",
   "keywords": ["pebble-app"],
@@ -14,12 +14,20 @@
     "watchapp": {
       "watchface": false
     },
+    "capabilities": ["configurable"],
     "messageKeys": {
       "QR_SIZE": 0,
       "QR_DATA": 1
     },
     "resources": {
-      "media": []
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/qr_icon.png",
+          "menuIcon": true
+        }
+      ]
     }
   }
 }
