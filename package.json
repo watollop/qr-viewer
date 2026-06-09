@@ -1,29 +1,20 @@
 {
-    "author": "moddable.tech",
-    "dependencies": {},
-    "keywords": [
-        "pebble-app"
-    ],
-    "name": "pdc-images",
-    "pebble": {
-        "displayName": "pdc-images",
-        "enableMultiJS": true,
-        "messageKeys": [
-            "dummy"
-        ],
-        "projectType": "moddable",
-        "resources": {
-            "media": []
-        },
-        "sdkVersion": "3",
-        "targetPlatforms": [
-            "emery",
-            "gabbro"
-        ],
-        "uuid": "13d9b0b3-36c7-414f-b21d-134b64dee00f",
-        "watchapp": {
-            "watchface": false
-        }
+  "author": "watollop",
+  "dependencies": {},
+  "keywords": ["pebble-app"],
+  "name": "inditex-qr-pebble",
+  "pebble": {
+    "displayName": "Inditex QR",
+    "projectType": "native",
+    "resources": {
+      "media": []
     },
-    "version": "1.0.0"
+    "sdkVersion": "3",
+    "targetPlatforms": ["emery", "gabbro"],
+    "uuid": "13d9b0b3-36c7-414f-b21d-134b64dee00f",
+    "watchapp": {
+      "watchface": false
+    }
+  },
+  "version": "1.0.0"
 }
