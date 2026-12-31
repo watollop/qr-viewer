@@ -26,9 +26,21 @@ The watch updates immediately and remembers the code until you change it.
 > (QR version 7) are rejected, since that is the largest code the watch buffer
 > holds.
 
+## Permissions
+
+QR Viewer doesn't use the Internet, your location or any other phone data, so
+`package.json` declares `manifestVersion` 2 with an empty `usesPermissions`
+list. The settings page is built into the app and your text never leaves the
+phone and watch.
+
+`pebble build` warns that no `usesPermissions` are declared, which is expected
+here. Don't run `pebble convert-manifest`: it finds the URLs in the comments of
+`qrcode.js` and requests Internet access for them.
+
 ## Building
 
-Requires the [Pebble SDK](https://github.com/coredevices/pebble-tool).
+Requires the [Pebble SDK](https://github.com/coredevices/pebble-tool) 4.44 or
+later.
 
 ```bash
 pebble build

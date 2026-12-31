@@ -9,12 +9,14 @@
     "displayName": "QR Viewer",
     "uuid": "13d9b0b3-36c7-414f-b21d-134b64dee00f",
     "sdkVersion": "3",
+    "manifestVersion": 2,
     "enableMultiJS": true,
     "targetPlatforms": ["emery", "gabbro", "flint"],
     "watchapp": {
       "watchface": false
     },
     "capabilities": ["configurable"],
+    "usesPermissions": [],
     "messageKeys": {
       "QR_SIZE": 0,
       "QR_DATA": 1
